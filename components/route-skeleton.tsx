@@ -2,10 +2,9 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { PiggyBank } from 'lucide-react';
 import { AppHeader } from '@/components/app-header';
-import { NavigationBackButton } from '@/components/navigation-back-button';
 import {
+  BackSkeleton,
   BankSkeleton,
   BenefitsSkeleton,
   ChartsSkeleton,
@@ -23,7 +22,7 @@ import {
   Text,
   VaultsSkeleton,
 } from '@/components/screen-skeletons';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { isActiveSection } from '@/lib/app-sections';
 
 /* O esqueleto da tela que está chegando (app/loading.tsx): a barra do topo de
@@ -47,7 +46,7 @@ function LedgerSkeleton() {
   return (
     <>
       <div className="app-container pt-3">
-        <NavigationBackButton />
+        <BackSkeleton />
       </div>
       <div
         aria-busy="true"
@@ -56,15 +55,14 @@ function LedgerSkeleton() {
       >
         <div className="mx-auto max-w-3xl lg:max-w-none">
           <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[11px] tracking-[.14em] text-muted-foreground uppercase">
-                Extrato
-              </p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">
-                Seus gastos
-              </h1>
+            <div className="min-w-0">
+              <SkeletonText className="text-[11px]" widths={['w-14']} />
+              <SkeletonText
+                className="mt-1 text-2xl md:text-3xl"
+                widths={['w-36 md:w-44']}
+              />
             </div>
-            <div className="flex gap-2">
+            <div className="flex shrink-0 gap-2">
               <Skeleton className="h-8 w-24 rounded-full" />
               <Skeleton className="h-8 w-[4.75rem] rounded-full bg-foreground/15" />
             </div>
@@ -77,11 +75,9 @@ function LedgerSkeleton() {
                 <Text line="mt-1 h-4" width="w-36" />
                 <Skeleton className="mt-5 h-2 w-full rounded-full" />
                 <div className="mt-5 grid grid-cols-3 gap-3 border-t pt-4">
-                  {['Compras', 'Média', 'Maior'].map((label, index) => (
+                  {['w-12', 'w-8', 'w-7'].map((label, index) => (
                     <div key={label}>
-                      <p className="text-[11px] text-muted-foreground">
-                        {label}
-                      </p>
+                      <SkeletonText className="text-[11px]" widths={[label]} />
                       <Text
                         line="mt-0.5 h-5"
                         bar="h-3.5"
@@ -111,9 +107,10 @@ function LedgerSkeleton() {
                   ))}
                 </div>
                 <div>
-                  <p className="mb-2 px-1 text-xs font-medium text-muted-foreground">
-                    Período
-                  </p>
+                  <SkeletonText
+                    className="mb-2 px-1 text-xs"
+                    widths={['w-12']}
+                  />
                   <div className="-mr-4 flex gap-2 overflow-x-clip pb-1 md:-mr-8 lg:mr-0">
                     {['w-[66px]', 'w-[94px]', 'w-[121px]', 'w-32'].map(
                       (width, index) => (
@@ -126,9 +123,10 @@ function LedgerSkeleton() {
                   </div>
                 </div>
                 <div>
-                  <p className="mb-2 px-1 text-xs font-medium text-muted-foreground">
-                    Categoria
-                  </p>
+                  <SkeletonText
+                    className="mb-2 px-1 text-xs"
+                    widths={['w-16']}
+                  />
                   <Skeleton className="h-11 rounded-full" />
                 </div>
               </div>
@@ -183,7 +181,7 @@ function SummarySkeleton() {
       className="app-container mx-auto max-w-5xl py-6 md:py-9"
     >
       <div className="flex items-center justify-between gap-3">
-        <NavigationBackButton />
+        <BackSkeleton />
         <Skeleton className="h-10 w-20 rounded-full" />
       </div>
 
@@ -202,9 +200,9 @@ function SummarySkeleton() {
         <Text line="mt-4 h-4" width="w-24" />
         <Text line="mt-1 h-10 md:h-12" bar="h-9" width="w-44" />
         <div className="mt-6 grid gap-4 border-t pt-5 sm:grid-cols-2 sm:gap-6">
-          {['Cofrinhos renderam', 'Lançamentos'].map((label) => (
+          {['w-28', 'w-20'].map((label) => (
             <div key={label}>
-              <p className="text-xs text-muted-foreground">{label}</p>
+              <SkeletonText className="text-xs" widths={[label]} />
               <Text line="mt-1 h-7" bar="h-4" width="w-24" />
               <Text line="mt-0.5 h-4" width="w-40" />
             </div>
@@ -223,13 +221,12 @@ function SummarySkeleton() {
             </div>
           </div>
           <div className="grid grid-cols-7 gap-1">
-            {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((name) => (
-              <span
-                key={name}
-                className="py-1.5 text-center text-[11px] font-medium text-muted-foreground"
-              >
-                {name}
-              </span>
+            {[0, 1, 2, 3, 4, 5, 6].map((key) => (
+              <SkeletonText
+                key={key}
+                className="grid justify-items-center py-1.5 text-[11px]"
+                widths={['w-6']}
+              />
             ))}
           </div>
           <div className="grid grid-cols-7 gap-1">
@@ -342,7 +339,7 @@ function SummarySkeleton() {
 
 /** Assinaturas (subscriptions-center.tsx), bloco a bloco: o mês com o anel, a
  * reserva por cartão, os dias de cobrança, os filtros e os cartões da grade.
- * O que não depende de dado (voltar, títulos) já vem escrito. */
+ */
 function SubscriptionsSkeleton() {
   const amount = (key: string) => (
     <div key={key}>
@@ -352,7 +349,7 @@ function SubscriptionsSkeleton() {
   );
   const total = (label: string) => (
     <div>
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <SkeletonText className="text-xs" widths={[label]} />
       <Skeleton className="mt-2 h-3.5 w-20" />
     </div>
   );
@@ -362,15 +359,14 @@ function SubscriptionsSkeleton() {
       aria-label="Carregando"
       className="app-container space-y-6 py-7 md:py-10"
     >
-      <NavigationBackButton />
+      <BackSkeleton />
       <section className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs tracking-[.18em] text-muted-foreground uppercase">
-            Compromissos recorrentes
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
-            Assinaturas
-          </h1>
+          <SkeletonText className="text-xs" widths={['w-52']} />
+          <SkeletonText
+            className="mt-2 text-3xl md:text-4xl"
+            widths={['w-44 md:w-52']}
+          />
         </div>
         <Skeleton className="h-11 w-[5.5rem] rounded-full sm:w-40" />
       </section>
@@ -381,12 +377,10 @@ function SubscriptionsSkeleton() {
           <div className="mt-4 flex items-center gap-5 md:gap-7">
             {/* O anel, com a mesma espessura do de verdade. */}
             <div className="grid size-32 shrink-0 place-items-center md:size-36">
-              <div
-                data-slot="skeleton"
-                className="grid size-[7.6rem] animate-pulse place-content-center justify-items-center rounded-full border-[0.67rem] border-muted md:size-[8.55rem] md:border-[0.75rem]"
-              >
-                <span className="h-7 w-10 rounded-md bg-muted" />
-                <span className="mt-2 h-2.5 w-8 rounded-md bg-muted" />
+              <Skeleton className="col-start-1 row-start-1 size-[7.6rem] rounded-full [mask:radial-gradient(closest-side,transparent_calc(100%-0.67rem),#000_calc(100%-0.62rem))] md:size-[8.55rem]" />
+              <div className="col-start-1 row-start-1 grid justify-items-center gap-2">
+                <Skeleton className="h-7 w-10" />
+                <Skeleton className="h-2.5 w-8" />
               </div>
             </div>
             <div className="min-w-0 flex-1 space-y-4">
@@ -394,17 +388,14 @@ function SubscriptionsSkeleton() {
             </div>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3 border-t pt-4">
-            {total('Compromisso mensal')}
-            {total('Projeção anual')}
+            {total('w-28')}
+            {total('w-20')}
           </div>
           <Skeleton className="mt-3 mb-1 h-2.5 w-64 max-w-full" />
         </div>
 
         <div className="rounded-3xl border bg-card p-5 shadow-sm md:p-6">
-          <p className="flex items-center gap-1.5 text-sm font-semibold">
-            <PiggyBank className="size-4 text-muted-foreground" /> Reservar até
-            o fim do mês
-          </p>
+          <SkeletonText className="text-sm" widths={['w-52']} />
           <Skeleton className="mt-5 h-7 w-36" />
           <Skeleton className="mt-2 h-3 w-48 max-w-full" />
           <div className="mt-4 space-y-2.5">
@@ -423,7 +414,7 @@ function SubscriptionsSkeleton() {
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold">Dias de cobrança</h2>
+        <SkeletonText className="text-sm" widths={['w-32']} />
         {/* Passa da margem como a faixa de verdade. */}
         <div className="-mr-4 md:-mr-8 mt-2 flex gap-2 overflow-x-clip py-1">
           {[0, 1, 2, 3, 4, 5].map((key) => (

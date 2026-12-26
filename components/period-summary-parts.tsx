@@ -4,6 +4,7 @@ import { dateFormat } from '@/lib/intl-cache';
 // Blocos do /resumo (period-summary-view.tsx): manchete, quanto dá para
 // gastar hoje e divisões.
 
+import type { ReactNode } from 'react';
 import Decimal from 'decimal.js';
 import { BlueDaysBadge } from '@/components/streak-badge';
 import { Private } from '@/components/private-value';
@@ -51,9 +52,9 @@ export const toneClass = (tone: Tone = 'default') =>
 
 export type Stat = {
   label: string;
-  value: string;
+  value: ReactNode;
   tone?: Tone;
-  hint?: string;
+  hint?: ReactNode;
 };
 
 /** Número principal grande; secundários numa faixa embaixo. */

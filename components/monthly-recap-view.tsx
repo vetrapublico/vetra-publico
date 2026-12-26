@@ -20,7 +20,7 @@ import { NavigationBackButton } from '@/components/navigation-back-button';
 import { CardName } from '@/components/card-name';
 import { Private } from '@/components/private-value';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { saoDate } from '@/lib/expense-insights';
 import { spentForAllowances, type AllowanceDay } from '@/lib/daily-allowance';
 import type { FinancialEntry } from '@/lib/financial-tracker';
@@ -871,8 +871,8 @@ export function MonthlyRecapView({
                 </>
               ) : vaultsPending ? (
                 <GroupedRow
-                  icon={<RowIcon icon={PiggyBank} />}
-                  title="Renderam no mês"
+                  icon={<Skeleton className="size-6 shrink-0" />}
+                  title={<SkeletonText widths={['w-36']} />}
                   trailing={<Skeleton className="h-5 w-24" />}
                 />
               ) : (

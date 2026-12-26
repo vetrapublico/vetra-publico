@@ -42,6 +42,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { FinancialEntry } from '@/lib/financial-tracker';
 import { type PaymentCard } from '@/lib/payment-cards';
 import { calculatePortfolio, yieldOnly } from '@/lib/portfolio';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { useVaultData } from '@/lib/use-vault-data';
 import { vaultDay } from '@/lib/vault-day';
 import { daySummary, monthLabel, monthSummary } from '@/lib/period-summary';
@@ -411,23 +412,27 @@ export function PeriodSummaryView({
                       label: vaultYield?.reason
                         ? 'Cofrinhos no dia'
                         : 'Cofrinhos renderam',
-                      value: vaultYield
-                        ? vaultYield.value
-                        : vaultsLoading || !settled
-                          ? '…'
-                          : '—',
+                      value: vaultYield ? (
+                        vaultYield.value
+                      ) : vaultsLoading || !settled ? (
+                        <Skeleton key="valor" className="my-1.5 h-4 w-24" />
+                      ) : (
+                        '—'
+                      ),
                       tone: !vaultYield
                         ? 'default'
                         : vaultYield.total.lt(0)
                           ? 'negative'
                           : 'positive',
-                      hint: vaultYield
-                        ? (vaultYield.reason ??
-                            vaultYield.perVault.map(vaultLabel).join(' · ')) +
-                          (vaultYield.estimated ? ' · estimativa' : '')
-                        : vaultsLoading || !settled
-                          ? 'Calculando…'
-                          : 'Sem cofrinhos ou sem CDI',
+                      hint: vaultYield ? (
+                        (vaultYield.reason ??
+                          vaultYield.perVault.map(vaultLabel).join(' · ')) +
+                        (vaultYield.estimated ? ' · estimativa' : '')
+                      ) : vaultsLoading || !settled ? (
+                        <SkeletonText key="dica" widths={['w-40']} />
+                      ) : (
+                        'Sem cofrinhos ou sem CDI'
+                      ),
                     },
                     {
                       label: 'Lançamentos',

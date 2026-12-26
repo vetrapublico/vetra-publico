@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 
 /** Últimos gastos: título, data e as linhas com o logo do banco. */
 function SpendingRows() {
@@ -6,7 +6,7 @@ function SpendingRows() {
     <>
       <div className="flex items-center justify-between gap-3 px-5 pt-5 md:px-6 md:pt-6">
         <div>
-          <h2 className="text-lg leading-6 font-semibold">Últimos gastos</h2>
+          <SkeletonText className="text-lg leading-6" widths={['w-32']} />
           <Skeleton className="mt-2 h-3 w-40" />
         </div>
         <Skeleton className="size-9 rounded-full" />
@@ -40,13 +40,12 @@ export function FinanceOverviewDataSkeleton() {
     >
       <div className="relative grid h-12 grid-cols-4 rounded-full bg-muted/70 p-1">
         <Skeleton className="rounded-full bg-foreground/15" />
-        {['Semana', 'Cofrinhos', 'Parcelas'].map((label) => (
-          <span
-            key={label}
-            className="grid place-items-center text-sm text-muted-foreground"
-          >
-            {label}
-          </span>
+        {['w-14', 'w-16', 'w-14'].map((width, index) => (
+          <SkeletonText
+            key={index}
+            className="grid place-items-center text-sm"
+            widths={[width]}
+          />
         ))}
       </div>
       <div className="mt-3 rounded-3xl border bg-card">

@@ -1,5 +1,6 @@
 'use client';
 
+import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useMemo, useState } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { createClient } from '@/lib/supabase/client';
@@ -77,7 +78,15 @@ export function VaultVisibilitySettings() {
         </p>
       )}
       {vaults === null ? (
-        <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>
+        <div
+          aria-busy="true"
+          aria-label="Carregando"
+          className="mt-4 grid gap-3"
+        >
+          <Skeleton className="h-3.5 w-2/3" />
+          <Skeleton className="h-3.5 w-1/2" />
+          <Skeleton className="h-3.5 w-3/5" />
+        </div>
       ) : vaults.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
           Nenhum cofrinho ativo.

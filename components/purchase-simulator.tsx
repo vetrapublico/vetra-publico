@@ -1,5 +1,6 @@
 'use client';
 
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { dateFormat } from '@/lib/intl-cache';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -591,31 +592,35 @@ function InstallmentComparison({
           icon={<RowIcon icon={PiggyBankIcon} />}
           title={<label htmlFor="simulation-vault">Cofrinho</label>}
           trailing={
-            <Select
-              value={vault?.id ?? ''}
-              onValueChange={(value) => value && setVaultId(value)}
-            >
-              <SelectTrigger
-                id="simulation-vault"
-                className="max-w-[55vw] min-w-0 overflow-hidden sm:max-w-72"
+            loading ? (
+              <Skeleton className="h-11 w-40 shrink-0 rounded-full" />
+            ) : (
+              <Select
+                value={vault?.id ?? ''}
+                onValueChange={(value) => value && setVaultId(value)}
               >
-                <SelectValue placeholder={loading ? 'Carregando…' : 'Nenhum'}>
-                  {vault
-                    ? `${vault.name} · ${Number(vault.cdi_percentage)}% do CDI`
-                    : undefined}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent
-                align="end"
-                className="w-auto min-w-(--anchor-width)"
-              >
-                {banks.map((bank) => (
-                  <SelectItem key={bank.id} value={bank.id}>
-                    {bank.name} · {Number(bank.cdi_percentage)}% do CDI
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                <SelectTrigger
+                  id="simulation-vault"
+                  className="max-w-[55vw] min-w-0 overflow-hidden sm:max-w-72"
+                >
+                  <SelectValue placeholder="Nenhum">
+                    {vault
+                      ? `${vault.name} · ${Number(vault.cdi_percentage)}% do CDI`
+                      : undefined}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent
+                  align="end"
+                  className="w-auto min-w-(--anchor-width)"
+                >
+                  {banks.map((bank) => (
+                    <SelectItem key={bank.id} value={bank.id}>
+                      {bank.name} · {Number(bank.cdi_percentage)}% do CDI
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )
           }
         />
         <GroupedRow
@@ -646,11 +651,17 @@ function InstallmentComparison({
 
       {!result ? (
         <GroupedSection>
-          <p className="px-4 py-6 text-center text-[15px] text-muted-foreground">
-            {loading
-              ? 'Carregando o cofrinho e o CDI…'
-              : 'É preciso ter um cofrinho cadastrado e o CDI disponível para comparar.'}
-          </p>
+          {loading ? (
+            <SkeletonText
+              className="grid justify-items-center px-4 py-6 text-[15px]"
+              widths={['w-60']}
+            />
+          ) : (
+            <p className="px-4 py-6 text-center text-[15px] text-muted-foreground">
+              É preciso ter um cofrinho cadastrado e o CDI disponível para
+              comparar.
+            </p>
+          )}
         </GroupedSection>
       ) : (
         <GroupedSection

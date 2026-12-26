@@ -17,7 +17,7 @@ import {
   BankStatementSkeleton,
   BankSummarySkeleton,
 } from '@/components/screen-skeletons';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { createClient } from '@/lib/supabase/client';
 import type { BankDetail, BankTransaction } from '@/lib/bank-detail';
 import { bankName, type BankId } from '@/lib/banks';
@@ -307,9 +307,13 @@ export function BankDetailScreen({
               <h1 className="text-xl font-semibold tracking-tight">
                 {cardName(detail?.account ?? account ?? bankName(bank))}
               </h1>
-              <p className="text-xs text-muted-foreground">
-                {detail ? openingLabel(detail.openingAt) : 'Carregando…'}
-              </p>
+              {detail ? (
+                <p className="text-xs text-muted-foreground">
+                  {openingLabel(detail.openingAt)}
+                </p>
+              ) : (
+                <SkeletonText className="text-xs" widths={['w-40']} />
+              )}
             </div>
           </div>
           <div className="relative mt-6 flex items-center justify-between gap-3">

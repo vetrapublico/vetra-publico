@@ -1,5 +1,6 @@
 'use client';
 
+import { SkeletonText } from '@/components/ui/skeleton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -194,15 +195,17 @@ export function NotificationsPage() {
             <h1 className="text-[34px] leading-none font-bold tracking-[-0.02em]">
               Notificações
             </h1>
-            <p className="mt-2 text-[15px] text-muted-foreground">
-              {!loaded
-                ? 'Carregando…'
-                : filter === 'archived'
+            {!loaded ? (
+              <SkeletonText className="mt-2 text-[15px]" widths={['w-24']} />
+            ) : (
+              <p className="mt-2 text-[15px] text-muted-foreground">
+                {filter === 'archived'
                   ? `${items.length} arquivada${items.length === 1 ? '' : 's'}`
                   : unreadIds.length
                     ? `${unreadIds.length} não lida${unreadIds.length === 1 ? '' : 's'}`
                     : 'Tudo lido'}
-            </p>
+              </p>
+            )}
           </div>
           {/* Ações em massa num menu só: a tela fica limpa. */}
           <DropdownMenu>
