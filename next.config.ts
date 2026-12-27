@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   // com estado e rolagem. Ver docs/01-app/02-guides/preserving-ui-state.md.
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // O layout monta a cada pedido, por causa do nonce da CSP, então a checagem
+    // de navegação instantânea nunca roda: só enchia o desenvolvimento de avisos.
+    instantInsights: { validationLevel: 'manual-warning' },
+  },
   async headers() {
     return [
       {
