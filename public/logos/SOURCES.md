@@ -7,6 +7,11 @@ Três barras crescentes, desenho próprio: `vetra-mark-*`, `vetra-favicon-*` e
 `node scripts/build-vetra-mark.mjs`; "light" é a do fundo claro. Mudou o
 desenho? Suba também o `?v=` dos ícones e o nome do cache em `public/sw.js`.
 
+## `vetra-raio.webp`
+
+O raio, personagem do Vetra (só o corpo; os olhos são CSS). Corre na linha do
+mês, na Retrospectiva.
+
 ## `vetra-pig-ui.webp`
 
 O porco de gravata dos cofrinhos sem banco.

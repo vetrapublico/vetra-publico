@@ -18,6 +18,7 @@ import { AppHeader } from '@/components/app-header';
 import { GroupedRow, GroupedSection, RowIcon } from '@/components/grouped-list';
 import { NavigationBackButton } from '@/components/navigation-back-button';
 import { CardName } from '@/components/card-name';
+import { RecapPaceChart } from '@/components/recap-pace-chart';
 import { Private } from '@/components/private-value';
 import { Button } from '@/components/ui/button';
 import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
@@ -162,88 +163,6 @@ function Card({
   );
 }
 
-/**
- * Gasto acumulado dia a dia: o mês em linha cheia, o anterior tracejado.
- * SVG simples (sem biblioteca de gráfico) e sem animação.
- */
-function PaceChart({
-  current,
-  previous,
-  days,
-}: {
-  current: number[];
-  previous: number[] | null;
-  days: number;
-}) {
-  const width = 320;
-  const height = 120;
-  const top = Math.max(...current, ...(previous ?? []), 1);
-  const span = Math.max(days, previous?.length ?? 0) - 1 || 1;
-  const path = (values: number[]) =>
-    values
-      .map(
-        (value, index) =>
-          `${index ? 'L' : 'M'}${((index / span) * width).toFixed(1)},${(
-            height -
-            (value / top) * (height - 8) -
-            4
-          ).toFixed(1)}`,
-      )
-      .join(' ');
-  const last = current.length - 1;
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox={`0 0 ${width} ${height}`}
-      preserveAspectRatio="none"
-      className="h-32 w-full overflow-visible"
-    >
-      {[0.25, 0.5, 0.75].map((line) => (
-        <line
-          key={line}
-          x1="0"
-          x2={width}
-          y1={height * line}
-          y2={height * line}
-          className="stroke-border"
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
-      {previous && (
-        <path
-          d={path(previous)}
-          fill="none"
-          className="stroke-muted-foreground/60"
-          strokeWidth="1.5"
-          strokeDasharray="4 4"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-      {current.length > 0 && (
-        <path
-          d={path(current)}
-          fill="none"
-          className="stroke-foreground"
-          strokeWidth="2.25"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-      {last >= 0 && (
-        <circle
-          cx={(last / span) * width}
-          cy={height - (current[last] / top) * (height - 8) - 4}
-          r="3.5"
-          className="fill-foreground"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-    </svg>
-  );
-}
-
 const CATEGORY_PREVIEW = 6;
 
 export function MonthlyRecapView({
@@ -320,6 +239,9 @@ export function MonthlyRecapView({
   const hasData = recap.count > 0;
   const net = new Decimal(details.net);
   const hasIncome = new Decimal(details.received).gt(0);
+  // Mês que já acabou e em que entrou mais do que saiu: o raio chega sorrindo
+  // ao fim da linha do gráfico.
+  const closedInTheBlue = !recap.partial && hasIncome && net.gt(0);
 
   const categories = allCategories
     ? details.categories
@@ -488,16 +410,14 @@ export function MonthlyRecapView({
                     'Gasto acumulado ao longo do mês.'
                   )}
                 </p>
-                <div className="mt-4">
-                  <PaceChart
+                {/* Folga em cima: o raio fica de pé na linha. */}
+                <div className="mt-12">
+                  <RecapPaceChart
                     current={pace.current}
                     previous={pace.previous}
                     days={pace.days}
+                    happy={closedInTheBlue}
                   />
-                </div>
-                <div className="mt-2 flex justify-between text-[11px] text-muted-foreground tabular-nums">
-                  <span>dia 1</span>
-                  <span>dia {pace.days}</span>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">

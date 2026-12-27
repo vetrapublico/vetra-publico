@@ -610,3 +610,129 @@ html[data-vetra-privacy='true'] [data-vetra-private] .recharts-wrapper {
     animation: none;
   }
 }
+
+/* O raio (vetra-mascot.tsx): flutua, pisca e olha em volta. */
+@keyframes vetra-mascot-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1, 1);
+  }
+  22% {
+    transform: translateY(-5%) rotate(-3deg) scale(1.02, 0.98);
+  }
+  48% {
+    transform: translateY(-8%) rotate(0deg) scale(0.98, 1.03);
+  }
+  74% {
+    transform: translateY(-3%) rotate(3deg) scale(1.01, 0.99);
+  }
+}
+
+.vetra-mascot-art {
+  animation: vetra-mascot-float 4.2s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+/* O raio é branco: no tema claro, a sombra desenha o contorno. */
+.vetra-mascot-body {
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.35));
+}
+
+.dark .vetra-mascot-body {
+  filter: none;
+}
+
+.vetra-mascot-eyes {
+  position: absolute;
+  inset: 0;
+  transform-origin: 46% 40%;
+  animation: vetra-mascot-look 12s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.vetra-mascot-eyes i {
+  position: absolute;
+  top: 31.8%;
+  left: 34.5%;
+  width: 7.2%;
+  height: 16.4%;
+  border-radius: 9999px;
+  background: #0c0c0d;
+  animation: vetra-mascot-blink 12s linear infinite;
+}
+
+.vetra-mascot-eyes i + i {
+  left: 50.9%;
+}
+
+.vetra-mascot-smile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  fill: none;
+  stroke: #0c0c0d;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+
+.vetra-mascot[data-pose='happy'] .vetra-mascot-eyes {
+  visibility: hidden;
+}
+
+.vetra-mascot[data-pose='happy'] .vetra-mascot-smile {
+  visibility: visible;
+}
+
+/* Olhar e piscar têm o mesmo ciclo: a piscada cobre a mudança de olhar. */
+@keyframes vetra-mascot-blink {
+  0%,
+  12%,
+  13.9%,
+  14.6%,
+  16.5%,
+  30.4%,
+  32.6%,
+  45.4%,
+  47.6%,
+  66.4%,
+  68.6%,
+  81.4%,
+  83.6%,
+  100% {
+    transform: scaleY(1);
+  }
+  12.9%,
+  15.5%,
+  31.4%,
+  46.4%,
+  67.4%,
+  82.4% {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes vetra-mascot-look {
+  0%,
+  30%,
+  48%,
+  66%,
+  84%,
+  100% {
+    transform: translate(0, 0);
+  }
+  33%,
+  45% {
+    transform: translate(-3.5%, 0.8%);
+  }
+  69%,
+  81% {
+    transform: translate(3.5%, -1.2%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vetra-mascot * {
+    animation: none !important;
+  }
+}

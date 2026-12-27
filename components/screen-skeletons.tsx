@@ -791,7 +791,7 @@ export function RecapSkeleton() {
           <div className="p-5">
             <Text line="h-5" bar="h-3.5" width="w-full" />
             <Text line="h-[21px]" bar="h-3.5" width="w-2/5" />
-            <Skeleton className="mt-4 h-32 rounded-2xl" />
+            <Skeleton className="mt-12 h-32 rounded-2xl" />
             <div className="mt-2 flex h-[17px] items-center justify-between">
               <Skeleton className="h-2.5 w-7" />
               <Skeleton className="h-2.5 w-8" />
