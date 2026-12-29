@@ -3,7 +3,7 @@ import type { CreditCardInvoices } from './card-invoices';
 import { saoDate } from './expense-insights';
 import type { FinancialEntry } from './financial-tracker';
 import type { PaymentCard } from './payment-cards';
-import { refundedPurchases } from './refund-pairing';
+import { cancelledPurchases } from './refund-pairing';
 
 /** O que falta pagar por mês de vencimento, da fatura atual em diante. */
 export function openByMonth(cards: CreditCardInvoices[], limit = 6) {
@@ -26,7 +26,7 @@ export function openByMonth(cards: CreditCardInvoices[], limit = 6) {
 
 /**
  * As compras mais novas de todos os cartões. Fora: parcela prevista ou
- * futura e compra estornada. Da mesma compra parcelada, só uma linha.
+ * futura e compra cancelada. Da mesma compra parcelada, só uma linha.
  */
 export function latestPurchases(
   cards: CreditCardInvoices[],
@@ -36,7 +36,7 @@ export function latestPurchases(
   const seen = new Set<string>();
   return cards
     .flatMap(({ card, invoices }) => {
-      const refunded = refundedPurchases(
+      const cancelled = cancelledPurchases(
         invoices.flatMap((invoice) => [
           ...invoice.entries,
           ...(invoice.refunds ?? []),
@@ -48,7 +48,7 @@ export function latestPurchases(
           (entry) =>
             entry.entry_type === 'expense' &&
             !entry.projected &&
-            !refunded.has(entry.id),
+            !cancelled.has(entry.id),
         )
         .map((entry) => ({ entry, card, day: saoDate(entry.occurred_at) }));
     })

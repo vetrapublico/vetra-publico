@@ -53,6 +53,24 @@ const card = (account: string, invoices: CardInvoice[]) =>
   }) as unknown as CreditCardInvoices;
 
 describe('parcelamentos', () => {
+  it('cancelada não é parcela a pagar, nem nas fora das contas', () => {
+    const out = { excluded_from_totals: true };
+    const schedule = installmentSchedule(
+      [
+        card('Nubank', [
+          invoice('2026-12-07', [
+            part('1', 'minha', 1, 2, '10.00'),
+            part('2', 'outra', 1, 2, '20.00', out),
+            part('3', 'cancelada', 1, 2, '30.00', { ...out, cancelled: true }),
+          ]),
+        ]),
+      ],
+      '2026-12-01',
+    );
+    expect(schedule.total).toBe('10.00');
+    expect(schedule.outsideTotal).toBe('20.00');
+  });
+
   it('soma por mês da fatura, só das não quitadas daqui em diante', () => {
     const schedule = installmentSchedule(
       [

@@ -63,6 +63,12 @@ beforeAll(async () => {
   );
   await db.exec(categories);
   await db.exec(categories);
+  const cancelled = readFileSync(
+    'supabase/migrations/0007_compras_canceladas.sql',
+    'utf8',
+  );
+  await db.exec(cancelled);
+  await db.exec(cancelled);
   await as(ANA);
   await db.exec(`
     select save_card('Nubank', 'nubank', 1, 8, 5000);
@@ -104,6 +110,43 @@ describe('banco de dados', () => {
     await expect(add('credit', 'refeicao')).rejects.toThrow(/benefit_check/);
     await expect(add('account', 'qualquer')).rejects.toThrow(/benefit_check/);
     await rows('delete from payment_cards where benefit is not null');
+  });
+
+  it('cancelar uma parcela cancela a compra inteira, e a marca volta atrás', async () => {
+    await as(ANA);
+    const add = (number: number) =>
+      rows(
+        `insert into financial_entries(user_id, entry_type, amount, description, account, occurred_at,
+           installment_group_id, installment_number, installment_total, installment_purchase_total)
+         values ($1, 'expense', 10, 'Loja', 'Nubank', now(), '00000000-0000-4000-8000-0000000000d1', $2, 3, 30)
+         returning cancelled, excluded_from_totals`,
+        [ANA, number],
+      );
+    const marks = () =>
+      rows(
+        `select distinct cancelled, excluded_from_totals from financial_entries where description = 'Loja'`,
+      );
+    const mark = (on: boolean) =>
+      rows(
+        `update financial_entries set cancelled = $1, excluded_from_totals = $1
+         where description = 'Loja' and installment_number = 1`,
+        [on],
+      );
+    await add(1);
+    await add(2);
+    await mark(true);
+    expect(await marks()).toEqual([
+      { cancelled: true, excluded_from_totals: true },
+    ]);
+    // A parcela que entra depois já chega cancelada.
+    expect(await add(3)).toEqual([
+      { cancelled: true, excluded_from_totals: true },
+    ]);
+    await mark(false);
+    expect(await marks()).toEqual([
+      { cancelled: false, excluded_from_totals: false },
+    ]);
+    await rows(`delete from financial_entries where description = 'Loja'`);
   });
 
   it('quem não entrou não lê nada', async () => {

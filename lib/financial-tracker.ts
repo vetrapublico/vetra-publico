@@ -18,6 +18,8 @@ export type FinancialEntry = {
   source: 'manual';
   /** Fora das contas: continua na fatura e na lista, sai de todo o resto. */
   excluded_from_totals?: boolean;
+  /** Cancelada ou estornada, marcada à mão; só vale com a de cima. */
+  cancelled?: boolean;
   /** Não conta no valor do dia (presente, gasto extraordinário). */
   excluded_from_daily?: boolean;
   /** Cobrança desta assinatura (lib/subscription-charges.ts). */

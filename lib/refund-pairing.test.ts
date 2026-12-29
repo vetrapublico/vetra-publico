@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   collapseRefundedInstallments,
+  cancelledPurchases,
   refundedPurchases,
   refundPairs,
   type PairableEntry,
@@ -134,6 +135,25 @@ describe('refundPairs', () => {
     // Usuário trouxe a compra de volta: não diz "cancelada".
     rows[0] = { ...rows[0], excluded_from_totals: false };
     expect(refundedPurchases(rows).size).toBe(0);
+  });
+
+  it('Canceladas: as com estorno e as marcadas à mão', () => {
+    const rows = [
+      { ...entry({ id: 'uber', excluded_from_totals: true }), account: 'Nu' },
+      { ...refund({ excluded_from_totals: true }), account: 'Nu' },
+      {
+        ...entry({ id: 'mao', excluded_from_totals: true, cancelled: true }),
+        account: 'Itaú',
+      },
+      // Só fora das contas (de outra pessoa) não é cancelada.
+      {
+        ...entry({ id: 'outra', excluded_from_totals: true }),
+        account: 'Itaú',
+      },
+      // Voltou a contar: a marca sozinha não vale.
+      { ...entry({ id: 'voltou', cancelled: true }), account: 'Itaú' },
+    ];
+    expect([...cancelledPurchases(rows)].sort()).toEqual(['mao', 'uber']);
   });
 
   it('parcelada estornada vira uma compra só, cancelada, na fatura do estorno', () => {

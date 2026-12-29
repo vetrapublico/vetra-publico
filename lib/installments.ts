@@ -9,6 +9,7 @@ import { saoDate } from './expense-insights';
 import type { PaymentCard } from './payment-cards';
 import { countedAmount, fullAmount } from './entry-share';
 import type { FinancialEntry } from './financial-tracker';
+import { cancelledPurchases } from './refund-pairing';
 
 /* Parcelamentos: as parcelas que ainda vão ser pagas, pelas faturas
    (lib/card-invoices.ts), inclusive as previstas que o banco ainda não mandou.
@@ -153,9 +154,14 @@ export function installmentParts(
   for (const { card, invoices } of cards)
     for (const invoice of invoices) {
       if (invoice.settled || invoice.due.slice(0, 7) < firstMonth) continue;
+      const cancelled = cancelledPurchases([
+        ...invoice.entries,
+        ...(invoice.refunds ?? []),
+      ]);
       const covered = paidParts(invoice.entries, invoice.paid, invoice.balance);
       for (const entry of invoice.entries) {
-        if (!isPart(entry)) continue;
+        // Cancelada não é parcela a pagar: fica só em Canceladas, no extrato.
+        if (!isPart(entry) || cancelled.has(entry.id)) continue;
         // Fora das contas também aparece, com
         // o valor cheio e marcada, mas sem somar em nada.
         const outside = !!entry.excluded_from_totals;

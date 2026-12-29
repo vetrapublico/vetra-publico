@@ -1,7 +1,7 @@
 'use client';
 
 import { dateFormat } from '@/lib/intl-cache';
-import { EyeOff } from 'lucide-react';
+import { EyeOff, Undo2 } from 'lucide-react';
 import type { FinancialEntry } from '@/lib/financial-tracker';
 import { saoDate } from '@/lib/expense-insights';
 import { resolvePaymentMethod, type PaymentCard } from '@/lib/payment-cards';
@@ -50,7 +50,7 @@ export function ExpenseLine({
   entry: FinancialEntry;
   cards: PaymentCard[];
   onOpen: (entry: FinancialEntry) => void;
-  /** Compra com estorno (lib/refund-pairing.ts). */
+  /** Com estorno ou marcada à mão (`cancelledPurchases`). */
   cancelled?: boolean;
 }) {
   const excluded = !!entry.excluded_from_totals;
@@ -80,7 +80,8 @@ export function ExpenseLine({
           {entry.excluded_from_daily && !excluded && ' · fora do valor do dia'}
         </span>
       </span>
-      {/* Fora das contas: olho riscado e o valor riscado e apagado. */}
+      {/* Não conta: valor riscado e apagado, com o olho (fora das contas) ou
+          a seta de volta (cancelada). */}
       <span
         className={`flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums ${excluded ? 'text-muted-foreground' : income ? 'text-emerald-500' : ''}`}
         title={
@@ -89,7 +90,11 @@ export function ExpenseLine({
       >
         {excluded && (
           <>
-            <EyeOff aria-hidden="true" className="size-3.5" />
+            {cancelled ? (
+              <Undo2 aria-hidden="true" className="size-3.5" />
+            ) : (
+              <EyeOff aria-hidden="true" className="size-3.5" />
+            )}
             <span className="sr-only">
               {cancelled ? 'Cancelada: ' : 'Fora das contas: '}
             </span>
@@ -125,7 +130,7 @@ export function ExpenseDayList({
   cards: PaymentCard[];
   onOpen: (entry: FinancialEntry) => void;
   days?: boolean;
-  /** Ids das compras estornadas (`refundedPurchases`). */
+  /** Ids das canceladas (`cancelledPurchases`). */
   cancelled?: Set<string>;
 }) {
   const today = saoDate(new Date());

@@ -84,6 +84,8 @@ try {
   console.log('Apelido dos cartões: pronto.');
   await sql(file('supabase/migrations/0006_categorias_criadas.sql'));
   console.log('Categorias criadas: prontas.');
+  await sql(file('supabase/migrations/0007_compras_canceladas.sql'));
+  console.log('Compras canceladas: prontas.');
 
   const auth = {
     mailer_autoconfirm: false,

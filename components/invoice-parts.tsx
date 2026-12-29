@@ -27,7 +27,7 @@ import type { FinancialEntry } from '@/lib/financial-tracker';
 import { PAYMENT_METHOD_COLOUR, type PaymentCard } from '@/lib/payment-cards';
 import { Private } from '@/components/private-value';
 import { myShare } from '@/lib/entry-share';
-import { refundedPurchases } from '@/lib/refund-pairing';
+import { cancelledPurchases } from '@/lib/refund-pairing';
 import { money } from '@/lib/money';
 
 export const compactMoney = (value: Decimal.Value) =>
@@ -353,11 +353,25 @@ export function InvoiceSummary({
   const own = counted(invoice);
   const ownTotal = countedTotal(invoice);
   const previousTotal = previous ? countedTotal(previous) : null;
-  const excluded = invoice.entries
-    .filter((entry) => entry.excluded_from_totals)
-    .reduce((sum, entry) => sum.plus(entry.amount), new Decimal(0));
+  const cancelledIds = cancelledPurchases([
+    ...invoice.entries,
+    ...(invoice.refunds ?? []),
+  ]);
+  const amountOf = (list: FinancialEntry[]) =>
+    list.reduce((sum, entry) => sum.plus(entry.amount), new Decimal(0));
+  const cancelled = amountOf(
+    invoice.entries.filter((entry) => cancelledIds.has(entry.id)),
+  );
+  const excluded = amountOf(
+    invoice.entries.filter(
+      (entry) => entry.excluded_from_totals && !cancelledIds.has(entry.id),
+    ),
+  );
   // O que os outros vão pagar das compras divididas.
-  const others = new Decimal(invoice.total).minus(ownTotal).minus(excluded);
+  const others = new Decimal(invoice.total)
+    .minus(ownTotal)
+    .minus(excluded)
+    .minus(cancelled);
   const biggest = own.reduce<FinancialEntry | null>(
     (best, entry) => (!best || myShare(entry).gt(myShare(best)) ? entry : best),
     null,
@@ -375,7 +389,7 @@ export function InvoiceSummary({
     signed?: boolean;
     tone?: string;
   }[] =
-    excluded.isZero() && !others.gt(0)
+    excluded.isZero() && cancelled.isZero() && !others.gt(0)
       ? [{ label: 'Compras do ciclo', amount: invoice.total }]
       : [
           { label: 'Suas compras', amount: ownTotal },
@@ -385,6 +399,9 @@ export function InvoiceSummary({
           ...(excluded.isZero()
             ? []
             : [{ label: 'Fora das contas', amount: excluded }]),
+          ...(cancelled.isZero()
+            ? []
+            : [{ label: 'Canceladas', amount: cancelled }]),
         ];
   if (invoice.carried)
     rows.push({
@@ -546,9 +563,9 @@ export function ExpenseList({ invoice }: { invoice: CardInvoice }) {
     }
     return [...groups].sort((a, b) => b[0].localeCompare(a[0]));
   }, [invoice]);
-  // Compra com estorno: "cancelada" (lib/refund-pairing.ts).
+  // Com estorno ou marcada à mão: "cancelada" (lib/refund-pairing.ts).
   const cancelled = useMemo(
-    () => refundedPurchases([...invoice.entries, ...(invoice.refunds ?? [])]),
+    () => cancelledPurchases([...invoice.entries, ...(invoice.refunds ?? [])]),
     [invoice],
   );
   return (

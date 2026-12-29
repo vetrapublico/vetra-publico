@@ -23,6 +23,7 @@ import {
   Plus,
   Search,
   Table2,
+  Undo2,
   Users,
   X,
   type LucideIcon,
@@ -32,8 +33,8 @@ import type { FinancialEntry } from '@/lib/financial-tracker';
 import { createClient } from '@/lib/supabase/client';
 import { loadFinancialEntries } from '@/lib/financial-entries-query';
 import {
+  cancelledPurchases,
   collapseRefundedInstallments,
-  refundedPurchases,
 } from '@/lib/refund-pairing';
 import {
   PAYMENT_METHOD_COLOUR,
@@ -96,7 +97,7 @@ import {
 import { useSettled } from '@/lib/screen-transition';
 
 /* Extrato (/financeiro): o mês em destaque, busca, filtros por situação
-   (parcelas, divididas, fora das contas) e por cartão, e os gastos por mês e
+   (parcelas, divididas, fora das contas, canceladas) e por cartão, e os gastos por mês e
    dia. */
 
 const monthKey = (value: Date | string = new Date()) =>
@@ -148,13 +149,14 @@ const sum = (entries: FinancialEntry[]) =>
     new Decimal(0),
   );
 
-type Status = 'all' | 'installments' | 'split' | 'excluded';
+type Status = 'all' | 'installments' | 'split' | 'excluded' | 'cancelled';
 
 const STATUSES: { value: Status; label: string; icon: LucideIcon }[] = [
   { value: 'all', label: 'Tudo', icon: List },
   { value: 'installments', label: 'Parcelas', icon: Layers },
   { value: 'split', label: 'Divididas', icon: Users },
   { value: 'excluded', label: 'Fora das contas', icon: EyeOff },
+  { value: 'cancelled', label: 'Canceladas', icon: Undo2 },
 ];
 
 const EXPORTS: {
@@ -239,13 +241,13 @@ export function ExpenseLedger({
   const today = dayOfMonth(new Date());
   const now = new Date();
 
-  // Parcelada estornada vira uma linha só; compra estornada, "cancelada".
+  // Parcelada estornada vira uma linha só; as canceladas têm lugar próprio.
   const shown = useMemo(
     () => collapseRefundedInstallments(entries, 'total'),
     [entries],
   );
   // Pelas linhas cruas: a agrupada mantém o id da 1ª parcela.
-  const cancelled = useMemo(() => refundedPurchases(entries), [entries]);
+  const cancelled = useMemo(() => cancelledPurchases(entries), [entries]);
   // A linha agrupada abre a parcela de verdade: salvar não grava o total nela.
   // A prevista abre a compra que a gerou.
   const openEntry = useCallback(
@@ -355,7 +357,12 @@ export function ExpenseLedger({
     split: listed.filter(
       (entry) => isSplit(entry) && !entry.excluded_from_totals,
     ),
-    excluded: listed.filter((entry) => entry.excluded_from_totals),
+    excluded: listed.filter(
+      (entry) => entry.excluded_from_totals && !cancelled.has(entry.id),
+    ),
+    // Com estorno lançado ou marcadas à mão: também não contam nos gastos, mas
+    // não se misturam às de outra pessoa.
+    cancelled: listed.filter((entry) => cancelled.has(entry.id)),
   };
 
   // Categorias de tudo o que pode aparecer na lista, em ordem alfabética.
@@ -559,11 +566,13 @@ export function ExpenseLedger({
           <p className="shrink-0 text-xs text-muted-foreground">
             <Private>
               <span className="font-semibold tabular-nums text-foreground">
-                {money(sum(counted))}
+                {money(
+                  listStatus === 'cancelled' ? fullSum(hidden) : sum(counted),
+                )}
               </span>
             </Private>{' '}
             {/* Quanto do mês está fora das contas (olhinho). */}
-            {hidden.length > 0 && (
+            {hidden.length > 0 && listStatus !== 'cancelled' && (
               <>
                 ·{' '}
                 <span className="inline-flex items-baseline gap-1">
@@ -1009,6 +1018,13 @@ export function ExpenseLedger({
                   </Button>
                 </div>
               )}
+              {listStatus === 'cancelled' && (
+                <p className="rounded-2xl bg-muted/50 p-4 text-xs leading-relaxed text-muted-foreground lg:mb-6">
+                  Compras canceladas ou estornadas. Não contam nos seus gastos.
+                  Para trazer uma para cá, abra a compra e ligue &ldquo;Compra
+                  cancelada&rdquo;.
+                </p>
+              )}
               {/* Os gastos, por mês e dia. */}
               <div className="mt-6 space-y-6 lg:mt-0">
                 {/* Meses que ainda vão vir (parcelas previstas), recolhidos
@@ -1034,7 +1050,11 @@ export function ExpenseLedger({
                 {!byMonth.length && (
                   <div className="rounded-3xl border border-dashed p-8 text-center">
                     <p className="text-sm font-medium">
-                      {needle ? 'Nada encontrado' : 'Nenhum gasto aqui'}
+                      {needle
+                        ? 'Nada encontrado'
+                        : listStatus === 'cancelled'
+                          ? 'Nenhuma compra cancelada'
+                          : 'Nenhum gasto aqui'}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {filtered
@@ -1076,6 +1096,7 @@ export function ExpenseLedger({
           key={selected.id}
           onDelete={deleteEntry}
           entry={selected}
+          cancelled={cancelled.has(selected.id)}
           cards={sortedCards}
           onClose={() => {
             setSelected(null);

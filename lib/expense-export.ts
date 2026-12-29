@@ -45,8 +45,9 @@ export function situation(entry: FinancialEntry, cancelled: Set<string>) {
   // Parcela de um mês que ainda não chegou (projectInstallments).
   if (entry.projected) tags.push('Prevista');
   if (isSplit(entry)) tags.push('Dividida');
-  if (entry.excluded_from_totals) tags.push('Fora das contas');
+  // Cancelada também não conta, mas é outro lugar no app.
   if (cancelled.has(entry.id)) tags.push('Cancelada');
+  else if (entry.excluded_from_totals) tags.push('Fora das contas');
   return tags.join(', ');
 }
 
@@ -219,7 +220,11 @@ export function exportReport(
   return {
     rows,
     total,
-    totalLabel: onlyHidden ? 'Total fora das contas' : 'Total',
+    totalLabel: !onlyHidden
+      ? 'Total'
+      : entries.every((entry) => cancelled.has(entry.id))
+        ? 'Total cancelado'
+        : 'Total fora das contas',
     hidden: onlyHidden
       ? zero
       : entries.reduce(

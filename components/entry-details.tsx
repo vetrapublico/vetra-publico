@@ -72,6 +72,7 @@ function saoLocalDateTime(value: string) {
 
 export function EntryDetails({
   entry,
+  cancelled: isCancelled = !!entry.cancelled && !!entry.excluded_from_totals,
   cards,
   onClose,
   onSaved,
@@ -79,6 +80,8 @@ export function EntryDetails({
   onRuleApplied,
 }: {
   entry: FinancialEntry;
+  /** Já está em Canceladas (inclusive a que tem estorno lançado). */
+  cancelled?: boolean;
   cards: PaymentCard[];
   onClose: () => void;
   onSaved: (entry: FinancialEntry) => void;
@@ -96,7 +99,13 @@ export function EntryDetails({
     saoLocalDateTime(entry.occurred_at),
   );
   const [notes, setNotes] = useState(entry.notes ?? '');
-  const [excluded, setExcluded] = useState(!!entry.excluded_from_totals);
+  const expense = entry.entry_type === 'expense';
+  // Cancelada já não conta; ao desmarcar, a compra volta a contar.
+  const [cancelled, setCancelled] = useState(expense && isCancelled);
+  const [excluded, setExcluded] = useState(
+    !!entry.excluded_from_totals && !(expense && isCancelled),
+  );
+  const uncounted = excluded || cancelled;
   const [outOfDaily, setOutOfDaily] = useState(!!entry.excluded_from_daily);
   // Compra dividida: por igual entre N pessoas ou com a parte digitada.
   const [split, setSplit] = useState(isSplit(entry));
@@ -165,9 +174,9 @@ export function EntryDetails({
               ? entry.occurred_at
               : momentOf(occurredAt, true),
           notes: notes.trim(),
-          excluded_from_totals: excluded,
-          excluded_from_daily:
-            entry.entry_type === 'expense' && !excluded ? outOfDaily : false,
+          excluded_from_totals: uncounted,
+          cancelled,
+          excluded_from_daily: expense && !uncounted ? outOfDaily : false,
           split_share:
             split && entry.entry_type === 'expense' ? share.toFixed(2) : null,
           split_people:
@@ -470,34 +479,62 @@ export function EntryDetails({
                 )}
               </div>
             )}
+            {expense && (
+              <div className="flex items-center justify-between gap-4 rounded-2xl border p-3">
+                <label
+                  htmlFor="detail-cancelled"
+                  className="grid gap-1 text-sm"
+                >
+                  Compra cancelada
+                  <span className="text-xs text-muted-foreground">
+                    Cancelada ou estornada: não conta nos seus gastos e fica em
+                    Canceladas, no extrato. O valor da fatura e o saldo da conta
+                    não mudam.
+                  </span>
+                </label>
+                <Switch
+                  id="detail-cancelled"
+                  checked={cancelled}
+                  onCheckedChange={setCancelled}
+                />
+              </div>
+            )}
             {/* Gasto de outra pessoa sai das contas, mas continua na fatura. */}
             {/* Numa entrada, o interruptor decide se conta no "Entrou". */}
-            <div className="flex items-center justify-between gap-4 rounded-2xl border p-3">
-              {entry.entry_type === 'income' ? (
-                <label htmlFor="detail-excluded" className="grid gap-1 text-sm">
-                  Não contar no que entrou
-                  <span className="text-xs text-muted-foreground">
-                    Continua no extrato, mas sai do &ldquo;Entrou&rdquo; do
-                    Resumo e da home.
-                  </span>
-                </label>
-              ) : (
-                <label htmlFor="detail-excluded" className="grid gap-1 text-sm">
-                  Não contar nos meus gastos
-                  <span className="text-xs text-muted-foreground">
-                    Continua na fatura, mas sai do resumo, dos gráficos, do
-                    calendário.
-                  </span>
-                </label>
-              )}
-              <Switch
-                id="detail-excluded"
-                checked={excluded}
-                onCheckedChange={setExcluded}
-              />
-            </div>
+            {!cancelled && (
+              <div className="flex items-center justify-between gap-4 rounded-2xl border p-3">
+                {entry.entry_type === 'income' ? (
+                  <label
+                    htmlFor="detail-excluded"
+                    className="grid gap-1 text-sm"
+                  >
+                    Não contar no que entrou
+                    <span className="text-xs text-muted-foreground">
+                      Continua no extrato, mas sai do &ldquo;Entrou&rdquo; do
+                      Resumo e da home.
+                    </span>
+                  </label>
+                ) : (
+                  <label
+                    htmlFor="detail-excluded"
+                    className="grid gap-1 text-sm"
+                  >
+                    Não contar nos meus gastos
+                    <span className="text-xs text-muted-foreground">
+                      Continua na fatura, mas sai do resumo, dos gráficos, do
+                      calendário.
+                    </span>
+                  </label>
+                )}
+                <Switch
+                  id="detail-excluded"
+                  checked={excluded}
+                  onCheckedChange={setExcluded}
+                />
+              </div>
+            )}
             {/* Presente ou gasto extraordinário: conta no mês, não no valor do dia. */}
-            {entry.entry_type === 'expense' && !excluded && (
+            {expense && !uncounted && (
               <div className="flex items-center justify-between gap-4 rounded-2xl border p-3">
                 <label
                   htmlFor="detail-out-of-daily"

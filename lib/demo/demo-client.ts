@@ -139,7 +139,11 @@ function relations(select: string) {
 
 /** Os valores padrão que o banco de verdade preenche. */
 const DEFAULTS: Record<string, Row> = {
-  financial_entries: { excluded_from_totals: false, source: 'manual' },
+  financial_entries: {
+    excluded_from_totals: false,
+    cancelled: false,
+    source: 'manual',
+  },
 };
 
 class DemoQuery implements PromiseLike<unknown> {
@@ -301,14 +305,16 @@ class DemoQuery implements PromiseLike<unknown> {
     if (this.mutation === 'insert' || this.mutation === 'upsert') {
       const list = (
         Array.isArray(this.payload) ? this.payload : [this.payload ?? {}]
-      ).map((row): Row => ({
-        id: crypto.randomUUID(),
-        user_id: DEMO_USER_ID,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        ...DEFAULTS[this.table],
-        ...row,
-      }));
+      ).map(
+        (row): Row => ({
+          id: crypto.randomUUID(),
+          user_id: DEMO_USER_ID,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          ...DEFAULTS[this.table],
+          ...row,
+        }),
+      );
       // upsert com onConflict: substitui a linha que tem as mesmas chaves.
       const keys = this.mutation === 'upsert' ? this.conflict : undefined;
       for (const row of list) {

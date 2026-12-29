@@ -12,6 +12,7 @@ export type PairableEntry = {
   description?: string | null;
   occurred_at: string;
   excluded_from_totals?: boolean | null;
+  cancelled?: boolean | null;
   installment_group_id?: string | null;
   installment_purchase_total?: number | string | null;
 };
@@ -131,6 +132,24 @@ export function refundedPurchases(
       if (refund.excluded_from_totals)
         for (const purchase of purchases)
           if (purchase.excluded_from_totals) ids.add(purchase.id);
+  return ids;
+}
+
+/**
+ * As "Canceladas" do app: as que têm estorno e as que a pessoa marcou
+ * (`cancelled`). Lugar separado das "fora das contas"; nenhuma das duas conta.
+ */
+export function cancelledPurchases(
+  entries: (PairableEntry & { account: string })[],
+): Set<string> {
+  const ids = refundedPurchases(entries);
+  for (const entry of entries)
+    if (
+      entry.cancelled &&
+      entry.excluded_from_totals &&
+      entry.entry_type === 'expense'
+    )
+      ids.add(entry.id);
   return ids;
 }
 

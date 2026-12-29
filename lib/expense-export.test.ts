@@ -95,7 +95,7 @@ describe('exportação dos gastos', () => {
     );
     const [, first] = lines(csv);
     expect(first).toContain(
-      ';1234,50;100,00;Parcela 2/10, Dividida, Fora das contas, Cancelada;',
+      ';1234,50;100,00;Parcela 2/10, Dividida, Cancelada;',
     );
   });
 
