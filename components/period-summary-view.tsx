@@ -83,7 +83,7 @@ const shortDay = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`;
 /** O que entra (mostra "+" no valor). */
 const INCOMING = new Set<CalendarEventKind>(['benefit', 'salary', 'advance']);
 /** Tipos que nunca têm valor (não mostram "Previsto"). */
-const NO_AMOUNT = new Set<CalendarEventKind>(['holiday', 'custom']);
+const NO_AMOUNT = new Set<CalendarEventKind>(['closing', 'holiday', 'custom']);
 
 /** Dia aberto ao chegar num mês: hoje, o último (passado) ou o primeiro (futuro). */
 const dayToOpen = (month: string, today: string) =>

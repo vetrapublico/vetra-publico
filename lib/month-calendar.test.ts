@@ -88,6 +88,29 @@ describe('calendário do mês', () => {
     expect(calendar.heaviest).toEqual({ day: '2026-10-06', outflow: '100.00' });
   });
 
+  it('marca o fechamento da fatura sem pesar', () => {
+    const calendar = build([entry('2026-09-20T12:00:00Z', '100.00')]);
+    const [closing] = calendar.days.flatMap((day) =>
+      day.events.filter((event) => event.kind === 'closing'),
+    );
+    // Vence em 06/11 e fecha 7 dias antes.
+    expect(closing).toMatchObject({
+      day: '2026-10-30',
+      title: 'Fechamento Nubank',
+      amount: null,
+      settled: false,
+      note: 'Vence em 06/11',
+    });
+    expect(on(calendar, '2026-10-30').outflow).toBe('0.00');
+  });
+
+  it('cartão sem nenhuma compra não marca fechamento', () => {
+    const kinds = build([]).days.flatMap((day) =>
+      day.events.map((event) => event.kind),
+    );
+    expect(kinds).not.toContain('closing');
+  });
+
   it('assinatura no cartão aparece mas não pesa no dia; fora do cartão pesa', () => {
     const calendar = build(
       [],

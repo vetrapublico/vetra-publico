@@ -29,8 +29,8 @@ import {
 } from './benefit-cycle';
 
 /**
- * Calendário do mês: vencimentos de fatura (a paga sai e fica só o dia do
- * pagamento), cobranças de assinatura, depósitos
+ * Calendário do mês: fechamentos e vencimentos de fatura (a paga sai e fica só
+ * o dia do pagamento), cobranças de assinatura, depósitos
  * de benefício (feitos e o próximo), salário e adiantamento (pela `IncomeSchedule`), feriados e
  * lembretes próprios (lib/calendar-settings.ts). Tipo escondido não entra.
  * "Dia pesado" = quanto sai do bolso no dia. Assinatura no cartão aparece mas
@@ -40,6 +40,7 @@ import {
 export type CalendarEventKind =
   | 'invoice'
   | 'payment'
+  | 'closing'
   | 'subscription'
   | 'benefit'
   | 'salary'
@@ -219,8 +220,27 @@ export function monthCalendar({
     payments,
     bills,
     limits,
-  ))
+  )) {
+    // Cartão sem nenhuma fatura com valor não enche o calendário de datas.
+    const used = invoices.some(
+      (invoice) =>
+        !new Decimal(invoice.total).isZero() ||
+        !new Decimal(invoice.balance).isZero(),
+    );
     for (const invoice of invoices) {
+      // O mesmo "Fecha" da tela de Faturas. Sem valor: o dela já aparece no
+      // vencimento.
+      if (used && invoice.closing.slice(0, 7) === month)
+        events.push({
+          kind: 'closing',
+          day: invoice.closing,
+          title: `Fechamento ${cardName(card.account)}`,
+          amount: null,
+          weighs: false,
+          settled: invoice.closing <= today,
+          estimated: false,
+          note: `Vence em ${invoice.due.slice(8, 10)}/${invoice.due.slice(5, 7)}`,
+        });
       // Pagamento pesa no dia real em que o banco o registrou; o vencimento de
       // fatura paga deixa de pesar. Paga no dia em que os pagamentos somados
       // atingem o valor; o que vem depois é antecipado e abate a seguinte.
@@ -276,6 +296,7 @@ export function monthCalendar({
             : undefined,
       });
     }
+  }
 
   const creditAccounts = new Set(
     cycles.filter((cycle) => cycle.kind === 'credit').map((c) => c.account),

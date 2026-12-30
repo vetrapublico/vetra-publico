@@ -253,6 +253,7 @@ function SummarySkeleton() {
             {[
               'w-[76px]',
               'w-[103px]',
+              'w-[107px]',
               'w-[105px]',
               'w-[93px]',
               'w-[85px]',

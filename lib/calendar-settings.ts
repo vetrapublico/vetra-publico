@@ -108,6 +108,7 @@ export type CalendarColor = keyof typeof CALENDAR_COLORS;
 export const BUILTIN_ITEMS = [
   'invoice',
   'payment',
+  'closing',
   'subscription',
   'benefit',
   'salary',
@@ -135,6 +136,12 @@ export const BUILTIN_DEFAULTS: Record<BuiltinItem, CalendarItemStyle> = {
     label: 'Pagamento',
     icon: 'circle-check',
     color: 'amber',
+    hidden: false,
+  },
+  closing: {
+    label: 'Fechamento',
+    icon: 'calendar-clock',
+    color: 'lime',
     hidden: false,
   },
   subscription: {

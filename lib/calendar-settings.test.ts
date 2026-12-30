@@ -17,6 +17,7 @@ describe('personalização do calendário', () => {
     expect([...items.keys()]).toEqual([
       'invoice',
       'payment',
+      'closing',
       'subscription',
       'benefit',
       'salary',
