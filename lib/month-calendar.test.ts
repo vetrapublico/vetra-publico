@@ -99,7 +99,7 @@ describe('calendário do mês', () => {
       title: 'Fechamento Nubank',
       amount: null,
       settled: false,
-      note: 'Vence em 06/11',
+      note: 'Vence em 06/11. Compras a partir de 30/10 vão para a próxima',
     });
     expect(on(calendar, '2026-10-30').outflow).toBe('0.00');
   });

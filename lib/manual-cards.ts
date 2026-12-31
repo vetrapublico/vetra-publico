@@ -8,10 +8,6 @@ import { saoDate, type CardCycle } from './expense-insights';
 import type { FinancialEntry } from './financial-tracker';
 import { isCreditCard, type PaymentCard } from './payment-cards';
 
-/** Dia em que a fatura abre: o seguinte ao fechamento (32 → 1). */
-export const openingDay = (closingDay: number) =>
-  closingDay >= 31 ? 1 : closingDay + 1;
-
 /**
  * Limite livre de cada cartão: o limite informado menos tudo o que falta
  * pagar (fatura aberta, fechada não paga e parcelas futuras).

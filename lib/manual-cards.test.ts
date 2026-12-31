@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { CardCycle } from './expense-insights';
+import { invoiceFor, type CardCycle } from './expense-insights';
 import type { FinancialEntry } from './financial-tracker';
-import { manualCardLimits, openingDay } from './manual-cards';
+import { manualCardLimits } from './manual-cards';
 import type { PaymentCard } from './payment-cards';
 
 const card = (extra: Partial<PaymentCard> = {}) =>
@@ -30,12 +30,14 @@ const purchase = (day: string, amount: number) =>
     occurred_at: `${day}T15:00:00Z`,
   }) as unknown as FinancialEntry;
 
-describe('limite do cartão', () => {
-  it('abre no dia seguinte ao fechamento', () => {
-    expect(openingDay(30)).toBe(31);
-    expect(openingDay(31)).toBe(1);
+describe('dia do fechamento', () => {
+  it('a compra desse dia já é da fatura seguinte, como diz o cadastro', () => {
+    expect(invoiceFor('2026-12-29', cycle).due).toBe('2027-01-06');
+    expect(invoiceFor('2026-12-30', cycle).due).toBe('2027-02-06');
   });
+});
 
+describe('limite do cartão', () => {
   it('limite disponível = informado − o que falta pagar', () => {
     const [limit] = manualCardLimits(
       {

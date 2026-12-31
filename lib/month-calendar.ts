@@ -97,6 +97,8 @@ const daysIn = (month: string) =>
     Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0),
   ).getUTCDate();
 
+const dayMonth = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+
 const shiftDay = (day: string, days: number) => {
   const date = new Date(`${day}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
@@ -239,7 +241,11 @@ export function monthCalendar({
           weighs: false,
           settled: invoice.closing <= today,
           estimated: false,
-          note: `Vence em ${invoice.due.slice(8, 10)}/${invoice.due.slice(5, 7)}`,
+          note: `Vence em ${dayMonth(invoice.due)}${
+            invoice.closing > today
+              ? `. Compras a partir de ${dayMonth(invoice.closing)} vão para a próxima`
+              : ''
+          }`,
         });
       // Pagamento pesa no dia real em que o banco o registrou; o vencimento de
       // fatura paga deixa de pesar. Paga no dia em que os pagamentos somados

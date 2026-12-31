@@ -38,7 +38,7 @@ import { bankName, type BankId } from '@/lib/banks';
 import { BENEFIT_TYPES } from '@/lib/benefits';
 import { suggestedClosingDay } from '@/lib/card-billing';
 import type { CardCycle } from '@/lib/expense-insights';
-import { freeName, openingDay } from '@/lib/manual-cards';
+import { freeName } from '@/lib/manual-cards';
 import { refreshWidgetsOnce } from '@/lib/manual-refresh';
 import { maskMoney, moneyField, moneyOf } from '@/lib/money-input';
 import { isCreditCard, type PaymentCard } from '@/lib/payment-cards';
@@ -169,8 +169,7 @@ function CardFields({
       ) : (
         closing && (
           <p className="-mt-1 text-xs text-muted-foreground">
-            Compras a partir do dia {openingDay(closing)} entram na fatura
-            seguinte.
+            Compras a partir do dia {closing} entram na fatura seguinte.
           </p>
         )
       )}
